@@ -1,7 +1,6 @@
 [submodule "Submodules/sundials"]
 	path = Submodules/sundials
-	url = https://github.com/PaulMullowney/sundials.git
-	branch = thrust
+	url = https://github.com/LLNL/sundials.git
 [submodule "Submodules/amrex"]
 	path = Submodules/amrex
 	url = https://github.com/PaulMullowney/amrex.git

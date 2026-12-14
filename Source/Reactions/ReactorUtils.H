@@ -99,18 +99,18 @@ set_sundials_solver_tols(
   N_Vector atol = N_VNewWithMemHelp_Cuda(
     neq_tot, /*use_managed_mem=*/false,
     *amrex::sundials::The_SUNMemory_Helper(), sunctx);
-  amrex::Real* ratol = N_VGetDeviceArrayPointer_Cuda(atol);
+  amrex::Real* ratol = N_VGetDeviceArrayPointer(atol);
 #elif defined(AMREX_USE_HIP)
   N_Vector atol = N_VNewWithMemHelp_Hip(
     neq_tot, /*use_managed_mem=*/false,
     *amrex::sundials::The_SUNMemory_Helper(), sunctx);
-  amrex::Real* ratol = N_VGetDeviceArrayPointer_Hip(atol);
+  amrex::Real* ratol = N_VGetDeviceArrayPointer(atol);
 #elif defined(AMREX_USE_SYCL)
   N_Vector atol = N_VNewWithMemHelp_Sycl(
     neq_tot, /*use_managed_mem=*/false,
     *amrex::sundials::The_SUNMemory_Helper(),
     &amrex::Gpu::Device::streamQueue(), sunctx);
-  amrex::Real* ratol = N_VGetDeviceArrayPointer_Sycl(atol);
+  amrex::Real* ratol = N_VGetDeviceArrayPointer(atol);
 #else
   N_Vector atol = N_VNew_Serial(neq_tot, sunctx);
   amrex::Real* ratol = N_VGetArrayPointer(atol);
@@ -616,7 +616,13 @@ gpu_nvector_reduction_from_options(int atomic_reductions, int thrust_reductions)
     return GpuNVectorReduction::Atomic;
   }
   if (thrust_reductions != 0) {
+#if defined(AMREX_USE_HIP) && defined(SUNDIALS_ENABLE_THRUST_REDUCTIONS)
     return GpuNVectorReduction::Thrust;
+#else
+    amrex::Abort(
+      "ode.thrust_reductions requires a HIP build with SUNDIALS configured "
+      "with SUNDIALS_ENABLE_THRUST_REDUCTIONS=ON");
+#endif
   }
   return GpuNVectorReduction::LDS;
 #else

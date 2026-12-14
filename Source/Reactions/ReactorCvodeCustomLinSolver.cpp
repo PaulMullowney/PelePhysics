@@ -83,8 +83,8 @@ int
 SUNLinSolSolve_Dense_custom(
   SUNLinearSolver S, SUNMatrix A, N_Vector x, N_Vector b, amrex::Real tol)
 {
-  amrex::Real* x_d = N_VGetDeviceArrayPointer_Cuda(x);
-  amrex::Real* b_d = N_VGetDeviceArrayPointer_Cuda(b);
+  amrex::Real* x_d = N_VGetDeviceArrayPointer(x);
+  amrex::Real* b_d = N_VGetDeviceArrayPointer(b);
 
   amrex::Real* d_data = SUNMatrix_cuSparse_Data(A);
 

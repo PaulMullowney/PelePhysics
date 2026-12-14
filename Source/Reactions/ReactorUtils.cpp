@@ -64,9 +64,6 @@ setNVectorGPU(int nvsize, GpuNVectorReduction reduction,
   case GpuNVectorReduction::Atomic:
     reduce_exec_policy = new SUNCudaBlockReduceAtomicExecPolicy(256, 0, stream);
     break;
-  case GpuNVectorReduction::Thrust:
-    reduce_exec_policy = new SUNCudaThrustExecPolicy(stream);
-    break;
   case GpuNVectorReduction::LDS:
   default:
     reduce_exec_policy = new SUNCudaBlockReduceExecPolicy(256, 0, stream);
@@ -87,9 +84,11 @@ setNVectorGPU(int nvsize, GpuNVectorReduction reduction,
   case GpuNVectorReduction::Atomic:
     reduce_exec_policy = new SUNHipBlockReduceAtomicExecPolicy(256, 0, stream);
     break;
+#ifdef SUNDIALS_ENABLE_THRUST_REDUCTIONS
   case GpuNVectorReduction::Thrust:
     reduce_exec_policy = new SUNHipThrustExecPolicy(stream);
     break;
+#endif
   case GpuNVectorReduction::LDS:
   default:
     reduce_exec_policy = new SUNHipBlockReduceExecPolicy(256, 0, stream);
